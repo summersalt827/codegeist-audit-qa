@@ -1,0 +1,26 @@
+modules:
+  macro:
+    - key: audit-qa-macro
+      resource: main
+      resolver:
+        function: resolver
+      title: Audit Knowledge QA
+      description: Context-aware knowledge Q&A with source citations, RBAC interception and tamper-evident audit trail for compliance teams.
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/hello-world/build
+permissions:
+  scopes:
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:confluence-content.all
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/04de7e3a-29ae-41df-8c88-45b2ab1240c7
