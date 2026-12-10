@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: codegeist-audit-qa-remote
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: FORGE_APP_ID
+        value: ari:cloud:ecosystem::app/04de7e3a-29ae-41df-8c88-45b2ab1240c7
+      - key: LLM_BASE_URL
+        value: https://api.deepseek.com
+      - key: LLM_MODEL
+        value: deepseek-chat
+      - key: LLM_API_KEY
+        sync: false
+      - key: KB_MIN_SCORE
+        value: "0.17"
