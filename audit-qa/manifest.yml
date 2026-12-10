@@ -17,6 +17,7 @@ permissions:
     - read:graph:page:confluence
     - read:graph:user:atlassian
     - read:confluence-content.all
+    - search:confluence
     - storage:app
 app:
   runtime:
