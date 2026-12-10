@@ -50,3 +50,9 @@ Thumbs.db
 
 
 /.forge/
+
+# remote runtime artifacts
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
