@@ -18,7 +18,12 @@ permissions:
     - read:graph:user:atlassian
     - read:confluence-content.all
     - search:confluence
+    - read:confluence-user
     - storage:app
+  external:
+    fetch:
+      backend:
+        - 'https://sku-nancy-vinyl-conclusions.trycloudflare.com'
 app:
   runtime:
     name: nodejs24.x

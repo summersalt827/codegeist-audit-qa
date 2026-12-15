@@ -56,3 +56,8 @@ Thumbs.db
 *.db-shm
 *.db-wal
 __pycache__/
+
+# Python remote 本地残留（服务无状态，不随部署走）
+*.db
+*.db-shm
+*.db-wal

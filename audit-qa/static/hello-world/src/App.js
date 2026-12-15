@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
+
 
 function App() {
   const [question, setQuestion] = useState('');
@@ -18,6 +19,7 @@ function App() {
     setBusy(null);
   }
 
+
   return (
     <div style={{ fontFamily: 'monospace', fontSize: 12, padding: 16 }}>
       <h3>Audit QA — debug panel</h3>
@@ -33,8 +35,45 @@ function App() {
         <button disabled={busy} onClick={() => run('searchPages', { question, limit: 10 })}>
           searchPages
         </button>{' '}
-        <button disabled={busy} onClick={() => run('getContext', { question })}>
+        <button
+          disabled={busy}
+          onClick={async () => {
+            try {
+              const ctx = await view.getContext();
+              run('getContext', { question, cloudId: ctx.cloudId });
+            } catch (err) {
+              run('getContext', { question });
+            }
+          }}
+        >
           getContext
+        </button>{' '}
+        <button
+          disabled={busy}
+          onClick={async () => {
+            try {
+              const ctx = await view.getContext();
+              run('ask', {
+                question,
+                user: {
+                  accountId: ctx.localId || 'unknown',
+                  displayName: 'local-user',
+                },
+              });
+            } catch (err) {
+              run('ask', { question, user: { accountId: 'unknown' } });
+            }
+          }}
+        >
+          ask (resolver→remote 全链路)
+        </button>
+      </div>
+      <div style={{ marginTop: 8 }}>
+        <button disabled={busy} onClick={() => run('smokeAdmin')}>
+          smokeAdmin (FIT 真链路)
+        </button>{' '}
+        <button disabled={busy} onClick={() => run('smokeViewer')}>
+          smokeViewer 越权 (RBAC 拦)
         </button>
       </div>
       <div style={{ marginTop: 8, color: busy ? '#c2410c' : '#666' }}>

@@ -105,7 +105,7 @@ query OP($id: ID!) {
     edges {
       node {
         __typename
-        ... on AtlassianUser { id displayName }
+        ... on AtlassianUser { id }
       }
     }
     pageInfo { hasNextPage endCursor }
@@ -118,18 +118,24 @@ query OP($id: ID!) {
     edges {
       node {
         __typename
-        ... on AtlassianUser { id displayName }
+        ... on AtlassianUser { id }
       }
     }
     pageInfo { hasNextPage endCursor }
   }
 }`;
 
-export async function getPageRelations(pageId) {
+// TWG 需要完整 ARI（12/14 诊断：Invalid ARI string）；cloudId 由前端 view.getContext 传入
+function pageAri(cloudId, pageId) {
+  return `ari:cloud:confluence::${cloudId}/page/${pageId}`;
+}
+
+export async function getPageRelations(pageId, cloudId) {
+  const ari = pageAri(cloudId, pageId);
   const [linked, contributors, owners] = await Promise.all([
-    paginate('pageRelations', PAGE_RELATIONS_QUERY, { id: pageId }),
-    paginate('pageContributors', PAGE_CONTRIBUTORS_QUERY, { id: pageId }),
-    paginate('pageOwners', PAGE_OWNERS_QUERY, { id: pageId }),
+    paginate('pageRelations', PAGE_RELATIONS_QUERY, { id: ari }),
+    paginate('pageContributors', PAGE_CONTRIBUTORS_QUERY, { id: ari }),
+    paginate('pageOwners', PAGE_OWNERS_QUERY, { id: ari }),
   ]);
   return {
     linkedPages: linked.ok ? linked.nodes : [],

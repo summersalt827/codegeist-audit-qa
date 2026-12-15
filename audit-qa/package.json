@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@forge/api": "^8.6.0",
-    "@forge/resolver": "2.0.2"
+    "@forge/kvs": "^2.1.4",
+    "@forge/resolver": "2.0.2",
+    "@forge/storage": "^2.0.3"
   }
 }

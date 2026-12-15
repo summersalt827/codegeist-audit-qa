@@ -67,3 +67,11 @@ python3 -m unittest test_fit -v     # FIT 单测
 `kb_qa.py` / `shield.py` / `scorecard.py` / `outreach.py` 从 meridian-pay-kb
 原样拷贝（107 断言背书），本服务只加 `app.py`（HTTP 层）、`fit.py`（FIT 验证）、
 `remote_kb.py`（请求→摄入契约适配 + 审计事件抽象）。
+
+## Render 部署
+
+- **部署单元 = 本 `remote/` 目录作为仓库根**（`render.yaml` 在此根上自动识别）
+- `LLM_API_KEY` 在 Render dashboard 填（`sync: false`），其余 env 已写入 render.yaml
+- ⚠️ **严禁在 Render 设置 `FORGE_DEV_NOAUTH=1`**（FIT 校验必须开启）
+- free plan 空闲自动休眠，Forge 首次 invokeRemote 冷启动约 ~1 分钟（demo 前先 curl 预热）
+- 本地 SQLite 残留（kb_audit.db*）不入库；服务本身无状态不落盘

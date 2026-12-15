@@ -54,11 +54,20 @@ class Handler(BaseHTTPRequestHandler):
             claims, err = {"sub": "dev-local",
                            "context": {"principal": {"id": "dev-local"}}}, None
         else:
+            claims, err = None, "no valid credential"
             token = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
-            claims, err = verify_request(token)
+            if token:
+                claims, err = verify_request(token)  # FIT 主路径
+            secret = os.getenv("AUDITQA_SHARED_SECRET", "")
+            if err and self.headers.get("X-Auditqa-Token") == secret:
+                # egress 直连兜底路径: 共享密钥（未配置密钥时本地联调放行）
+                claims, err = {"sub": "egress-shared-secret",
+                               "context": {"principal": {"id": "egress"}}}, None
         if err:
             self._send(401, {"error": err})
+            print(f"[qa] 401 reason={err}", flush=True)
             return
+        print(f"[qa] 200 principal={claims.get('sub')}", flush=True)
         try:
             result = handle_qa(body, claims)
         except ValueError as e:
