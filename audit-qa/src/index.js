@@ -14,7 +14,7 @@ const resolver = new Resolver();
 const MAX_CONTEXT_PAGES = 5;
 // egress 直连（remotes 机制在 dev 环境注册异常，Path B）：
 // TLS + egress 域名白名单 + 共享密钥 X-Auditqa-Token + Python 侧 RBAC/审计
-const REMOTE_BASE_URL = 'https://sku-nancy-vinyl-conclusions.trycloudflare.com';
+const REMOTE_BASE_URL = 'https://attitude-trans-produces-syracuse.trycloudflare.com';
 const SHARED_SECRET = process.env.AUDITQA_SHARED_SECRET || '';
 
 async function callRemote(path, payload) {

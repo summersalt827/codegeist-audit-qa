@@ -23,7 +23,7 @@ permissions:
   external:
     fetch:
       backend:
-        - 'https://sku-nancy-vinyl-conclusions.trycloudflare.com'
+        - 'https://attitude-trans-produces-syracuse.trycloudflare.com'
 app:
   runtime:
     name: nodejs24.x
