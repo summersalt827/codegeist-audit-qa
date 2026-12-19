@@ -23,7 +23,7 @@ permissions:
   external:
     fetch:
       backend:
-        - 'https://attitude-trans-produces-syracuse.trycloudflare.com'
+        - 'https://codegeist-audit-qa-remote.onrender.com'
 app:
   runtime:
     name: nodejs24.x
