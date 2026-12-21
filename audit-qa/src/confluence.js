@@ -4,14 +4,17 @@ function cqlEscape(text) {
   return text.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
+const SEARCH_EXPAND = 'content.body.storage,content.metadata.labels';
+
 export async function searchPages(question, limit = 10) {
   const cql = `text ~ "${cqlEscape(question)}"`;
   // asApp: dev 环境 consent 循环/401 规避（12/14 止损补丁）；RBAC 由语义层兜底
   // expand=content.body.storage: content/{id} 端点 asApp 401 → 从 search 结果直接拿全文
+  // expand=content.metadata.labels: /content/{id}/label 端点 asApp 401 → 标签也从搜索结果拿
   const res = await api
     .asApp()
     .requestConfluence(
-      route`/wiki/rest/api/search?cql=${cql}&limit=${limit}&expand=content.body.storage`
+      route`/wiki/rest/api/search?cql=${cql}&limit=${limit}&expand=${SEARCH_EXPAND}`
     );
   if (!res.ok) {
     return { ok: false, error: `confluence-search-http-${res.status}`, pages: [] };
@@ -25,7 +28,7 @@ export async function searchPages(question, limit = 10) {
     const res2 = await api
       .asApp()
       .requestConfluence(
-        route`/wiki/rest/api/search?cql=${fbCql}&limit=${limit}&expand=content.body.storage`
+        route`/wiki/rest/api/search?cql=${fbCql}&limit=${limit}&expand=${SEARCH_EXPAND}`
       );
     if (res2.ok) {
       const json2 = await res2.json();
@@ -40,6 +43,9 @@ export async function searchPages(question, limit = 10) {
       ? `${r.content._links.base}${r.content._links.webui}`
       : null,
     bodyStorage: r.content?.body?.storage?.value || '',
+    labels: (r.content?.metadata?.labels?.results || []).map(
+      (l) => String(l.label ?? l.name ?? '')
+    ),
   }));
   return { ok: true, pages };
 }

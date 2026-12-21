@@ -56,8 +56,7 @@ function App() {
               run('ask', {
                 question,
                 user: {
-                  accountId: ctx.localId || 'unknown',
-                  displayName: 'local-user',
+                  accountId: ctx.accountId || ctx.localId || 'unknown',
                 },
               });
             } catch (err) {

@@ -71,9 +71,14 @@ async function collectDocs(question) {
       if (!body.ok) continue;
       bodyStorage = body.bodyStorage;
     }
-    const labels = await getPageLabels(page.id);
-    // 标签拉取失败按 internal 处理（fail-closed，只收窄不放松）
-    const audience = labels.ok ? audienceFor(labels.labels) : 'internal';
+    // 标签优先吃搜索结果 expand（/content/{id}/label 端点 asApp 401 规避）
+    let labels = page.labels;
+    if (!Array.isArray(labels)) {
+      const fetched = await getPageLabels(page.id);
+      // 标签拉取失败按 internal 处理（fail-closed，只收窄不放松）
+      labels = fetched.ok ? fetched.labels : ['internal'];
+    }
+    const audience = audienceFor(labels);
     const content = storageHtmlToText(bodyStorage);
     if (!content) continue;
     docs.push({
