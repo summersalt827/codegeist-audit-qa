@@ -810,7 +810,7 @@ class Generator:
                 return self._call_llm(query, ctx), "llm"
             except Exception as e:
                 # 降级到抽取式
-                return self._extractive(query, sources) + f"\n(LLM 不可用: {e})", "extractive"
+                return self._extractive(query, sources) + f"\n(LLM unavailable: {e})", "extractive"
         return self._extractive(query, sources), "extractive"
 
     # ---- 多跳: 规划 / 合成 ----
@@ -822,7 +822,7 @@ class Generator:
             f"用户问题: {question}"
         )
         return self._post_chat(
-            "你是一个检索规划器, 只输出 JSON 数组, 不输出任何解释。", prompt, temperature=0.1,
+            "You are a retrieval planner. Output only a JSON array, no explanation.", prompt, temperature=0.1,
         )
 
     def synthesize(self, question: str, sources: list[tuple[Chunk, float]],
@@ -831,7 +831,7 @@ class Generator:
         """合成步: 用工作流的 synth_prompt 生成带来源编号的最终答案。"""
         ctx = self.build_context(sources, stats=stats, per_source=per_source)
         prompt = f"{synth_prompt}\n\n来源资料:\n{ctx}\n\n用户问题 / 调研请求: {question}"
-        return self._post_chat("你是一个严谨的企业知识助手。", prompt, timeout=60)
+        return self._post_chat("You are a rigorous enterprise knowledge assistant. Respond in English.", prompt, timeout=60)
 
     # ---- 底层 ----
 
@@ -864,7 +864,7 @@ class Generator:
             if len(content) > max_chars:
                 content = content[:max_chars] + "…"
             parts.append(
-                f"[来源{i+1}] {c.path} :: {c.title}（平台: {getattr(c, 'doc_source', DEFAULT_DOC_SOURCE)}）\n{content}"
+                f"[Source{i+1}] {c.path} :: {c.title} (Platform: {getattr(c, 'doc_source', DEFAULT_DOC_SOURCE)})\n{content}"
             )
         return "\n\n".join(parts)
 
@@ -905,12 +905,12 @@ class Generator:
 
     def _call_llm(self, query: str, ctx: str) -> str:
         prompt = (
-            "你是知识库问答助手。只根据下方来源资料回答用户问题; "
-            "若资料中没有答案, 直接说明无法回答, 不要编造。"
-            "回答末尾用括号标注引用的来源编号, 例如 (来源1, 来源3)。\n\n"
-            f"来源资料:\n{ctx}\n\n问题: {query}"
+            "You are a knowledge-base Q&A assistant. Answer ONLY from the source documents below; "
+            "if the documents do not contain the answer, say so plainly — never invent. "
+            "Respond in English. Cite sources in parentheses at the end, e.g. (Source 1, Source 3).\n\n"
+            f"Source documents:\n{ctx}\n\nQuestion: {query}"
         )
-        return self._post_chat("你是一个严谨的知识库问答助手。", prompt)
+        return self._post_chat("You are a rigorous knowledge-base Q&A assistant. Respond in English.", prompt)
 
     @staticmethod
     def _extractive(query: str, sources: list[tuple[Chunk, float]]) -> str:
@@ -923,7 +923,7 @@ class Generator:
             if score > best_score:
                 best, best_score = c, score
         if best is None:
-            return "未找到相关内容。"
+            return "No relevant content found."
         # 离线回退同样要过盾牌: 抽取式回答直接把原文片段回显给用户,
         # 若不过盾, 卡号/注入文本会以「系统说的话」的形式原样输出。
         snippet = sanitize_for_llm(best.content.strip().replace("\n", " "))
