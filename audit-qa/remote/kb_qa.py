@@ -109,7 +109,7 @@ def audience_for(rel_path: str) -> str:
 
 
 # 无命中时的统一话术 (单跳与多跳共用)
-NO_CONTEXT_ANSWER = "未检索到相关文档, 无法回答。"
+NO_CONTEXT_ANSWER = "No relevant content found in the documents accessible to your role."
 
 # ============================================================
 # 数据结构
@@ -277,18 +277,16 @@ WORKFLOWS: dict[str, AgentWorkflow] = {
         id="knowledge_qa",
         name="知识问答",
         plan_prompt=(
-            "你是检索规划器。把用户问题拆成若干个可以各自独立检索知识库的子问题。\n"
-            "要求: 子问题之间不重复; 每个子问题都能单独拿去检索; 合起来覆盖原问题的全部意图;\n"
-            "不要改写专业术语, 保留原问题里的关键词。\n"
-            "⚠️ 每个子问题只包含本主题的关键词, 严禁把其他子问题的关键词带进来:\n"
-            "例如「薪酬带宽是多少，打折规则是什么」必须拆成「薪酬带宽是多少」与「打折规则是什么」两个子问题,\n"
-            "打折子问题里不得再出现薪酬。\n"
-            "只输出 JSON 字符串数组, 不要解释、不要代码块标记, 例如: [\"子问题1\", \"子问题2\"]。"
+            "You are a retrieval planner. Split the user's question into sub-questions that can each be searched independently.\n"
+            "Rules: sub-questions must not overlap; each can be retrieved on its own; together they cover the full intent;\n"
+            "keep the original keywords and technical terms unchanged.\n"
+            "Respond in English.\n"
+            "Output only a JSON string array, no explanation, no code fences, e.g. [\"sub-question 1\", \"sub-question 2\"]."
         ),
         synth_prompt=(
-            "你是知识库问答助手。只根据下方来源资料回答用户问题, 不得编造资料之外的信息;\n"
-            "资料里没有的部分直接说明「资料未覆盖」, 不要猜测。\n"
-            "回答分点、简洁, 并在每个结论后用括号标注引用的来源编号, 例如 (来源1, 来源3)。"
+            "You are a knowledge-base Q&A assistant. Answer ONLY from the source documents below; never invent information.\n"
+            "If the documents do not cover something, say \"Not covered by the sources\" — do not guess.\n"
+            "Respond in English. Be concise and structured, and cite the source number in parentheses after each claim, e.g. (Source 1, Source 3)."
         ),
         max_sub_questions=4,
         # 通用问答没有固定维度, 离线时走「探测 -> 命中标题深挖」的数据驱动路径
@@ -1211,7 +1209,7 @@ def build_offline_report(question: str, sources: list[tuple[Chunk, float]],
 
     lines.append("## 来源引用")
     if not sources:
-        lines.append("- 无（未检索到可访问文档）")
+        lines.append("- None (no accessible documents)")
     for i, (c, s) in enumerate(sources, start=1):
         lines.append(
             f"{i}. [{getattr(c, 'doc_source', DEFAULT_DOC_SOURCE)}] {c.path} :: {c.title} · {s:.3f}"
